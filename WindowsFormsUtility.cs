@@ -88,15 +88,18 @@ namespace CPUWindowsFormsFramework
         public static int GetIdFromGrid(DataGridView grid, int rowindex, string columnname)
         {
             int id = 0;
-
-                if (rowindex < grid.Rows.Count && grid.Columns.Contains(columnname) && grid.Rows[rowindex].Cells[columnname].Value != DBNull.Value)
+            if (rowindex < 0)
+            {
+                return rowindex;
+            }
+            if (rowindex < grid.Rows.Count && grid.Columns.Contains(columnname) && grid.Rows[rowindex].Cells[columnname].Value != DBNull.Value)
+            {
+                if (grid.Rows[rowindex].Cells[columnname].Value is int)
                 {
-                    if (grid.Rows[rowindex].Cells[columnname].Value is int)
-                    {
-                        id = (int)grid.Rows[rowindex].Cells[columnname].Value;
-                    }
+                    id = (int)grid.Rows[rowindex].Cells[columnname].Value;
                 }
-            
+            }
+
             return id;
         }
         public static int GetIdFromComboBox(ComboBox lst)
@@ -120,8 +123,12 @@ namespace CPUWindowsFormsFramework
         }
         public static void AddDeleteButtonToGrid(DataGridView grid, string deletecolname)
         {
-            grid.Columns.Add(new DataGridViewButtonColumn() { Text = "X", HeaderText = "Delete", Name = deletecolname, UseColumnTextForButtonValue = true });
+            if (!grid.Columns.Contains(deletecolname))
+            {
+                grid.Columns.Add(new DataGridViewButtonColumn() { Text = "X", HeaderText = "Delete", Name = deletecolname, UseColumnTextForButtonValue = true });
+            }
         }
+
         public static bool IsFormOpen(Type formtype, int pkvalue = 0)
         {
             bool exists = false;
@@ -168,9 +175,12 @@ namespace CPUWindowsFormsFramework
                 }
             }
         }
-        public static void ManageAvailableButtons(bool enable, Button btn)
+        public static void ManageAvailableButtons(bool enable, List<Button> lstbtn)
         {
-            btn.Enabled = enable;
+            foreach (Control c in lstbtn)
+            {
+                c.Enabled = enable;
+            }
         }
     }
 }
