@@ -175,6 +175,20 @@ namespace CPUWindowsFormsFramework
                 }
             }
         }
+        public static void PromtUserForNonNumericEntryInNumericOnlyTextBox(TextBox txtbox, Button savebutton)
+        {
+            if (int.TryParse(txtbox.Text, out _))
+            {
+                txtbox.ForeColor = Color.Black;
+                savebutton.Enabled = true;
+            }
+            else
+            {
+                txtbox.ForeColor = Color.Red;
+                MessageBox.Show("Please enter a valid number.", "Invalid Entry");
+                savebutton.Enabled = false;
+            }
+        }
         public static void ManageAvailableButtons(bool enable, List<Button> lstbtn)
         {
             foreach (Control c in lstbtn)
