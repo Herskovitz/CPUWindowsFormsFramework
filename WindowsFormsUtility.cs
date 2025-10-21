@@ -175,20 +175,40 @@ namespace CPUWindowsFormsFramework
                 }
             }
         }
-        public static void PromtUserForNonNumericEntryInNumericOnlyTextBox(TextBox txtbox, Button savebutton)
+
+        public static void HandleNumberOnlyTextBoxInput(object sender, KeyPressEventArgs e, bool allowdecimals = false)
         {
-            if (int.TryParse(txtbox.Text, out _))
+            // Allow control characters
+            if (char.IsControl(e.KeyChar))
             {
-                txtbox.ForeColor = Color.Black;
-                savebutton.Enabled = true;
+                return; // Allow control characters like backspace
             }
-            else
+
+            // Check if the character is a digit
+            if (char.IsDigit(e.KeyChar))
             {
-                txtbox.ForeColor = Color.Red;
-                MessageBox.Show("Please enter a valid number.", "Invalid Entry");
-                savebutton.Enabled = false;
+                return; // Allow digits
             }
+
+            // Allow decimal point if specified
+            if (allowdecimals && e.KeyChar == '.')
+            {
+                // Check if there's already a decimal point in the textbox
+                var textBox = sender as TextBox;
+                if (textBox != null && textBox.Text.Contains("."))
+                {
+                    e.Handled = true; // Suppress if already has a decimal point
+                    MessageBox.Show("Please enter a valid decimal number.", "Invalid input");
+                }
+                return; // Allow decimal point
+            }
+
+            // If it reaches here, the character is invalid
+            e.Handled = true; // Suppress invalid character
+            MessageBox.Show("Please enter a valid number.", "Invalid input");
+        
         }
+
         public static void ManageAvailableButtons(bool enable, List<Button> lstbtn)
         {
             foreach (Control c in lstbtn)
